@@ -532,7 +532,7 @@ func printColorList(useColor bool, sortByHue bool, compact bool) {
 	}
 }
 
-func resolveColours(reader *bufio.Reader, names []string) ([]FilamentColour, error) {
+func resolveColours(reader *bufio.Reader, useColor bool) ([]FilamentColour, error) {
 	fmt.Printf("Enter the number of filaments (1-%d):\n", maxFilaments)
 	n, err := readPositiveInt(reader, maxFilaments)
 	if err != nil {
@@ -541,7 +541,7 @@ func resolveColours(reader *bufio.Reader, names []string) ([]FilamentColour, err
 
 	resolved := make([]FilamentColour, n)
 	for i := 0; i < n; i++ {
-		resolved[i], err = resolveSingleColour(reader, i+1)
+		resolved[i], err = resolveSingleColour(reader, i+1, useColor)
 		if err != nil {
 			return nil, err
 		}
@@ -569,7 +569,7 @@ func readPositiveInt(reader *bufio.Reader, max int) (int, error) {
 	}
 }
 
-func resolveSingleColour(reader *bufio.Reader, index int) (FilamentColour, error) {
+func resolveSingleColour(reader *bufio.Reader, index int, useColor bool) (FilamentColour, error) {
 	for {
 		fmt.Printf("  Colour #%d (name or hex, e.g. 'red' or '#ff0000'): ", index)
 		input, err := reader.ReadString('\n')
@@ -585,7 +585,7 @@ func resolveSingleColour(reader *bufio.Reader, index int) (FilamentColour, error
 		if err != nil {
 			fmt.Printf("  %v\n", err)
 			fmt.Println("  Available colours: ")
-			printColorList(true, true, true)
+			printColorList(useColor, true, true)
 			continue
 		}
 		return FilamentColour{HexCode: hexCode}, nil
@@ -689,7 +689,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	useColor := !args.NoColor
+	useColor := !args.NoColor && enableANSI()
 
 	if args.ListColors {
 		printColorList(useColor, false, false)
@@ -719,7 +719,7 @@ func main() {
 	} else {
 		interactive = true
 		reader := bufio.NewReader(os.Stdin)
-		resolved, err = resolveColours(reader, nil)
+		resolved, err = resolveColours(reader, useColor)
 		if err != nil {
 			fmt.Println("\nAborted.")
 			os.Exit(1)
@@ -736,6 +736,13 @@ func main() {
 
 	matrix := buildFlushMatrix(resolved, multiplier)
 	printMatrix(matrix, resolved, useColor)
+
+	// Keep the window open when started by a double-click. Never wait when
+	// colours were passed as arguments, so scripts cannot hang.
+	if interactive && ownsConsole() {
+		fmt.Print("Press Enter to exit...")
+		bufio.NewReader(os.Stdin).ReadString('\n')
+	}
 }
 
 func resolveColoursFromArgs(colours []string) ([]FilamentColour, error) {
