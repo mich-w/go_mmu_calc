@@ -6,3 +6,6 @@
 # Test / coverage artifacts
 *.test
 *.out
+
+# GoReleaser output
+/dist/

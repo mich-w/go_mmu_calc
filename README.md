@@ -24,6 +24,23 @@ out yourself, and the results can be entered into any slicer's flushing volume t
 
 ## Installation
 
+### Prebuilt binaries
+
+Download the archive for your system from the
+[latest release](https://github.com/mich-w/go_mmu_calc/releases/latest), extract it,
+and run `go_mmu_calc` from a terminal:
+
+| System         | File                             |
+| -------------- | -------------------------------- |
+| Linux x86-64   | `go_mmu_calc_linux_amd64.tar.gz` |
+| Linux ARM64    | `go_mmu_calc_linux_arm64.tar.gz` |
+| Windows x86-64 | `go_mmu_calc_windows_amd64.zip`  |
+| Windows ARM64  | `go_mmu_calc_windows_arm64.zip`  |
+
+SHA-256 checksums are in `checksums.txt`.
+
+### With Go
+
 Requires Go 1.21 or newer.
 
 ```sh
@@ -103,6 +120,15 @@ For each pair of colours the tool:
 
 ```sh
 go test ./...
+```
+
+## Releasing
+
+Pushing a version tag runs the tests, builds the binaries and publishes a GitHub release:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 ## License
